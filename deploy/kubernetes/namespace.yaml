@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: p43-agent
+  labels:
+    app.kubernetes.io/part-of: p43-agent-platform
+    pod-security.kubernetes.io/enforce: restricted

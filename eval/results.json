@@ -1,0 +1,31 @@
+{
+  "workload": "300 plan POSTs with unique keys, then 300 topology GETs; concurrency 8",
+  "plan_create": {
+    "requests": 300,
+    "concurrency": 8,
+    "failures": 0,
+    "p50_ms": 16.17,
+    "p95_ms": 54.68,
+    "p99_ms": 88.91,
+    "mean_ms": 22.4,
+    "throughput_rps": 310.6
+  },
+  "topology_read": {
+    "requests": 300,
+    "concurrency": 8,
+    "failures": 0,
+    "p50_ms": 106.03,
+    "p95_ms": 130.98,
+    "p99_ms": 140.04,
+    "mean_ms": 108.24,
+    "throughput_rps": 72.6
+  },
+  "environment": {
+    "machine": "arm64",
+    "system": "Darwin",
+    "python": "3.11.16",
+    "api": "uvicorn, one worker, native on 127.0.0.1:8243",
+    "database": "native PostgreSQL 17 on 127.0.0.1:55467 (compose uses 16)",
+    "note": "Local laptop run. Not a production capacity claim."
+  }
+}

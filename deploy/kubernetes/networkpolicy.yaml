@@ -1,0 +1,113 @@
+# Default deny for every pod in the namespace, then explicit allows. Traffic that no rule names is dropped.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: p43-agent
+  labels:
+    app.kubernetes.io/part-of: p43-agent-platform
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-controller-to-ui
+  namespace: p43-agent
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: agent-ui
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ui-to-api
+  namespace: p43-agent
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: agent-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: agent-ui
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ui-egress-to-api
+  namespace: p43-agent
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: agent-ui
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: agent-api
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-egress-to-database
+  namespace: p43-agent
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: agent-api
+  policyTypes:
+    - Egress
+  egress:
+    # Replace with the subnet of your managed PostgreSQL private endpoint.
+    - to:
+        - ipBlock:
+            cidr: 10.240.4.0/24
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: p43-agent
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

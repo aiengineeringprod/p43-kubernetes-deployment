@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-platform-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "p43.labels" . | nindent 4 }}
+data:
+  CLUSTER_ADAPTER: {{ .Values.config.clusterAdapter | quote }}
+  READ_RETRIES: {{ .Values.config.readRetries | quote }}
+  MAX_POLICY_REPLICAS: {{ .Values.config.maxPolicyReplicas | quote }}
+  MANIFEST_DIR: "/app/manifests"
+  BACKEND_UPSTREAM: "http://agent-api:8000"

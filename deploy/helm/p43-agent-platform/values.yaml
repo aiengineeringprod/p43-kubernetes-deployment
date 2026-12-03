@@ -1,0 +1,42 @@
+# Defaults mirror deploy/kubernetes. Override per environment with -f values-<env>.yaml.
+namespace: p43-agent
+replicaCount: 2
+
+image:
+  api: registry.example.test/p43/agent-api@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  ui: registry.example.test/p43/agent-ui@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+# Secret values are created out of band. The chart only references the Secret by name and keys.
+secrets:
+  declare: true
+  existingSecret: agent-platform-secrets
+
+config:
+  clusterAdapter: fixture
+  readRetries: "2"
+  maxPolicyReplicas: "10"
+
+resources:
+  api:
+    requests: {cpu: 250m, memory: 256Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+  ui:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 6
+  cpuTargetPercent: 70
+
+pdb:
+  minAvailable: 1
+
+ingress:
+  className: nginx
+  host: p43.example.test
+  tlsSecret: agent-platform-tls
+
+networkPolicy:
+  ingressNamespace: ingress-nginx
+  databaseCidr: 10.240.4.0/24

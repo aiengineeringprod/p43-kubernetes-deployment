@@ -1,0 +1,85 @@
+name: p43-kubernetes-deployment
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: p43
+      POSTGRES_USER: p43
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/make_env.py to create .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p43 -d p43"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build:
+      context: ./backend
+      additional_contexts:
+        manifests_src: ./deploy/kubernetes
+    environment:
+      DATABASE_URL: postgresql+asyncpg://p43:${POSTGRES_PASSWORD:?Run python3 scripts/make_env.py to create .env}@db:5432/p43
+      AUTH_KEYS: ${AUTH_KEYS:?Run python3 scripts/make_env.py to create .env}
+      CLUSTER_ADAPTER: fixture
+      READ_RETRIES: "2"
+      MAX_POLICY_REPLICAS: "10"
+      MANIFEST_DIR: /app/manifests
+    # The manifests are baked into the image at build time: the same files Kubernetes would apply, read-only at runtime.
+    ports:
+      - "127.0.0.1:8243:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  ui:
+    build: ./frontend
+    environment:
+      BACKEND_UPSTREAM: http://api:8000
+      UI_API_KEY: ${UI_API_KEY:?Run python3 scripts/make_env.py to create .env}
+    ports:
+      - "127.0.0.1:5243:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  ui-tests:
+    build:
+      context: ./frontend
+      target: test
+    profiles: [test]
+  tests:
+    build:
+      context: ./backend
+      target: test
+      additional_contexts:
+        deploy_src: ./deploy
+    profiles: [test]
+    # The manifest tests read deploy/ from /deploy, baked into the test image at build time.
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://p43:${POSTGRES_PASSWORD:?Run python3 scripts/make_env.py to create .env}@test-db:5432/p43_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+  test-db:
+    image: postgres:16-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_DB: p43_test
+      POSTGRES_USER: p43
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/make_env.py to create .env}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p43 -d p43_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  postgres-data:

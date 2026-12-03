@@ -1,0 +1,14 @@
+# Non-secret runtime settings only. Anything secret-like lives in the Secret, referenced by secretKeyRef.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-platform-config
+  namespace: p43-agent
+  labels:
+    app.kubernetes.io/part-of: p43-agent-platform
+data:
+  CLUSTER_ADAPTER: "fixture"
+  READ_RETRIES: "2"
+  MAX_POLICY_REPLICAS: "10"
+  MANIFEST_DIR: "/app/manifests"
+  BACKEND_UPSTREAM: "http://agent-api:8000"

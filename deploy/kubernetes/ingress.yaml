@@ -1,0 +1,28 @@
+# Only the UI is exposed. The UI's nginx proxies /api to the internal agent-api Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agent-platform
+  namespace: p43-agent
+  labels:
+    app.kubernetes.io/part-of: p43-agent-platform
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-body-size: "64k"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - p43.example.test
+      secretName: agent-platform-tls
+  rules:
+    - host: p43.example.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: agent-ui
+                port:
+                  number: 8080
