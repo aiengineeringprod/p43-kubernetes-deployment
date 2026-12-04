@@ -4,12 +4,13 @@ import ApiExplorer from "./ApiExplorer";
 import Knowledge from "./Knowledge";
 import Planner from "./Planner";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import Scaling from "./Scaling";
 import Topology from "./Topology";
 import Traces from "./Traces";
 
 const workspacePages = ["Deployment Planner", "Cluster Topology", "Scaling Simulator", "Traces & Metrics"];
-const knowledgePages = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const knowledgePages = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const pageIcons: Record<string, typeof Info> = {
   "Deployment Planner": Route,
   "Cluster Topology": Network,
@@ -69,7 +70,8 @@ export default function App() {
             <Knowledge page={page} module={module} setModule={setModule} />
           )}
           {page === "API Explorer" && <ApiExplorer />}
-          {page === "Check My Understanding" && <Quiz />}
+          {page === "From the Book" && <BookLink />}
+        {page === "Check My Understanding" && <Quiz />}
         </main>
       </div>
     </div>
