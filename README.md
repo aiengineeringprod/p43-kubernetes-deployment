@@ -17,10 +17,11 @@ open http://127.0.0.1:5243      # the UI; the API docs are at http://127.0.0.1:8
 Compose publishes the UI on `127.0.0.1:5243` and the API on `127.0.0.1:8243`. PostgreSQL stays inside Compose.
 Run the test profile with `docker compose --profile test run --rm tests`.
 
-> **Status:** this Compose path was **not run** in the workspace that produced this project, because the Docker
-> engine did not respond to `docker info`. The services were run natively instead (see *Local run*). `compose.yaml`
-> parses as YAML, but `docker compose config` has not been executed. Treat the Compose path as unverified until
-> you run it.
+> **Verification status:** fresh Compose configuration, image builds, backend and UI
+> tests, readiness, HTTP and browser checks are recorded in the
+> [portfolio registry](../project-status.json). The original native-only run remains
+> historical evidence in [docs/verification.md](docs/verification.md).
+> Passing the Compose fixture does not verify a live Kubernetes cluster or AKS.
 
 ## Screenshots
 
@@ -132,7 +133,7 @@ Image references in the manifests are placeholders (`@sha256:000...`). Replace t
 ## Known limitations
 
 - **No live cluster.** The cluster adapter is an in-memory fixture. A Kubernetes client that applies manifests is deferred. The API cannot change a real cluster.
-- **Docker Compose not run here,** and `docker compose config` was not executed. The Docker images were not built.
+- **Compose is a local fixture release check,** not evidence of deployment to Kubernetes or AKS.
 - **Helm not linted and kubeconform not run.** kubectl client dry-run needs a reachable API server for discovery, so it could not validate offline. The Python schema and policy check is the validator that ran.
 - **Azure not verified.** The Bicep template is not compiled. AKS, ACR and PostgreSQL were not deployed.
 - **Single shared operator key in the UI** (threat R1). Per-user authentication, such as OIDC, is deferred.
@@ -151,3 +152,27 @@ Docker Desktop cannot bind-mount from a path containing a colon, so these mounts
 - `tests`: `deploy/` is baked into the test image at `/deploy` (`backend/Dockerfile` test stage).
 
 After editing these files, rebuild with `docker compose build <service>`.
+
+<!-- COMPOSE_CI:START -->
+## Portable Compose CI
+
+The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull requests,
+pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
+and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
+and Swagger through the UI proxy.
+This reference project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
+
+Run the same checks from this project directory:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p43 --browser
+```
+
+CI generates temporary credentials from `.env.example`; it does not read or
+overwrite your `.env`. It removes only its own temporary Compose stack and volumes.
+Safe summaries, redacted logs and available browser screenshots are written to
+`ci-artifacts/` (git-ignored). No Azure credentials or paid model calls are required.
+
+Workflow presence/configuration validation is not a hosted CI success claim,
+live Azure verification or production certification.
+<!-- COMPOSE_CI:END -->
