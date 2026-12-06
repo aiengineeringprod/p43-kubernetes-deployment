@@ -1,5 +1,16 @@
 # Verification
 
+## Current committed-checkout reproduction (2026-12-06)
+
+The packaging correction is now committed. The
+[fresh local committed clone](../../../quality/clean-checkout-checks/20261206T080743Z-fd5442/p43/results.json)
+passed **98 backend, 17 frontend and 3 browser tests**, with zero skips.
+The clone matched the release fingerprint and stayed clean after execution.
+The three documentation checks ran against included README/screenshot assets;
+owned Compose resources and the temporary checkout were removed. No live
+Kubernetes/AKS, remote fetch, hosted Actions or hermetic build is established.
+The blocked attempts below are retained as historical evidence.
+
 ## Packaging correction and committed-checkout gate (2026-12-06)
 
 The [committed-clone attempt](../../../quality/clean-checkout-checks/20261206T073952Z-efda9f/p43/results.json)
@@ -17,11 +28,11 @@ source fingerprints, runtime readiness, UI-proxied OpenAPI/Swagger and successfu
 owned cleanup. The 10 existing README-linked captures are retained; this rerun's
 browser specs do not generate new screenshots.
 
-The [follow-up committed-source check](../../../quality/clean-checkout-checks/20261206T080014Z-548f2b/p43/results.json)
-still fails: HEAD does not contain the packaging correction and therefore does
-not match the verified working-tree fingerprint. Clean-checkout reproduction
-requires committing the corrected source and rerunning the verifier. No commit
-or push was made here. Existing databases and volumes were not changed.
+The [earlier follow-up committed-source check](../../../quality/clean-checkout-checks/20261206T080014Z-548f2b/p43/results.json)
+failed because HEAD did not yet contain the correction. The commit prerequisite
+was subsequently satisfied, and the current reproduction above passes. No
+project commit or push was made by this verifier. Existing databases and volumes
+were not changed.
 
 ## Historical environment and results
 
