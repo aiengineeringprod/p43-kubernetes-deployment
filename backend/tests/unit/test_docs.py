@@ -11,8 +11,7 @@ REQUIRED = ["Architecture", "Local run", "Test", "Security", "Troubleshooting", 
 
 @pytest.fixture
 def readme() -> str:
-    if not README.exists():
-        pytest.skip("README.md is not in this image; the repository copy is checked by the host test run")
+    assert README.is_file(), "The test image must include the repository README and screenshots"
     return README.read_text(encoding="utf-8")
 
 

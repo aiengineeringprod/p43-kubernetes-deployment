@@ -16,7 +16,8 @@ services:
     restart: unless-stopped
   api:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       additional_contexts:
         manifests_src: ./deploy/kubernetes
     environment:
@@ -56,12 +57,13 @@ services:
     profiles: [test]
   tests:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       target: test
       additional_contexts:
         deploy_src: ./deploy
     profiles: [test]
-    # The manifest tests read deploy/ from /deploy, baked into the test image at build time.
+    # The test image preserves backend/, deploy/, README and screenshot paths.
     environment:
       TEST_DATABASE_URL: postgresql+asyncpg://p43:${POSTGRES_PASSWORD:?Run python3 scripts/make_env.py to create .env}@test-db:5432/p43_test
     depends_on:

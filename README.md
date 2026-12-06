@@ -17,6 +17,11 @@ open http://127.0.0.1:5243      # the UI; the API docs are at http://127.0.0.1:8
 Compose publishes the UI on `127.0.0.1:5243` and the API on `127.0.0.1:8243`. PostgreSQL stays inside Compose.
 Run the test profile with `docker compose --profile test run --rm tests`.
 
+The root-context backend image preserves repository-relative paths. Its test
+stage includes the README, screenshots and deployment files, so documentation
+checks run rather than skip. Environment files and local caches are excluded
+from the build context; documentation assets are not copied into the runtime.
+
 > **Verification status:** fresh Compose configuration, image builds, backend and UI
 > tests, readiness, HTTP and browser checks are recorded in the
 > [portfolio registry](../project-status.json). The original native-only run remains

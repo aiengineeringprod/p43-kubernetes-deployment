@@ -1,5 +1,30 @@
 # Verification
 
+## Packaging correction and committed-checkout gate (2026-12-06)
+
+The [committed-clone attempt](../../../quality/clean-checkout-checks/20261206T073952Z-efda9f/p43/results.json)
+ran 95 backend tests but skipped all three documentation checks: its test image
+omitted the repository README and screenshots. The zero-skip gate rejected this
+attempt rather than claiming clean-checkout reproduction.
+
+The corrected root-context image preserves `/app/backend`, `/app/deploy`,
+`/app/README.md` and `/app/docs/screenshots`. Documentation is included only in
+the test stage, and missing assets now fail explicitly instead of skipping.
+The root build ignore excludes environment files, Git metadata and local caches.
+The [working-tree fixture rerun](../../../quality/ci-checks/20261206T075654Z/results.json)
+passed **98 backend, 17 frontend and 3 browser tests**, with zero skips, matching
+source fingerprints, runtime readiness, UI-proxied OpenAPI/Swagger and successful
+owned cleanup. The 10 existing README-linked captures are retained; this rerun's
+browser specs do not generate new screenshots.
+
+The [follow-up committed-source check](../../../quality/clean-checkout-checks/20261206T080014Z-548f2b/p43/results.json)
+still fails: HEAD does not contain the packaging correction and therefore does
+not match the verified working-tree fingerprint. Clean-checkout reproduction
+requires committing the corrected source and rerunning the verifier. No commit
+or push was made here. Existing databases and volumes were not changed.
+
+## Historical environment and results
+
 This file records what was run, where, and what the result was. Anything not listed under "Results" was not verified.
 
 ## Environment
